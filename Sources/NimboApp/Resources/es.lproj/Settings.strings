@@ -35,11 +35,11 @@
 "policy.newer" = "Sobrescribir si es más reciente";
 "security.passwords" = "Contraseñas guardadas";
 "security.obfuscate" = "Ofuscar contraseñas en sites.json";
-"security.tradeoff" = "Nimbo no usa el Llavero de macOS: las contraseñas se guardan en archivos de tu carpeta de usuario, con permisos solo para ti. La ofuscación evita que se lean a simple vista o se compartan por error al copiar el archivo, pero no es cifrado real: quien pueda leer sites.json y master.key puede recuperarlas. Si no quieres guardar una contraseña, déjala vacía y se pedirá al conectar.";
+"security.tradeoff" = "Nimbo FTP no usa el Llavero de macOS: las contraseñas se guardan en archivos de tu carpeta de usuario, con permisos solo para ti. La ofuscación evita que se lean a simple vista o se compartan por error al copiar el archivo, pero no es cifrado real: quien pueda leer sites.json y master.key puede recuperarlas. Si no quieres guardar una contraseña, déjala vacía y se pedirá al conectar.";
 "security.location" = "Ubicación";
 "security.reveal" = "Mostrar en Finder";
 "security.hostkeys" = "Claves de servidor";
-"security.hostkeys.note" = "Nimbo recuerda la huella de cada servidor SFTP en el primer acceso y avisa si cambia. Olvida una huella si el servidor se ha reinstalado.";
+"security.hostkeys.note" = "Nimbo FTP recuerda la huella de cada servidor SFTP en el primer acceso y avisa si cambia. Olvida una huella si el servidor se ha reinstalado.";
 "security.forget" = "Olvidar";
 "security.hosts.empty" = "Aún no hay servidores recordados.";
 "security.hosts.added" = "%@ · añadido %@";

@@ -148,7 +148,7 @@ public actor FTPFileSystem: RemoteFileSystem {
             let text = String(data: box.data, encoding: .utf8) ?? String(decoding: box.data, as: UTF8.self)
             let isoText = text.contains("\u{FFFD}") ? (String(data: box.data, encoding: .isoLatin1) ?? text) : text
             return (outcome, FTPListingParser.parse(isoText, format: format, directory: path)
-                .filter { $0.name != "." && $0.name != ".." })
+                .filter { SafeName.isSafe($0.name) })
         }
 
         if mlsdSupported != false {
@@ -216,8 +216,7 @@ public actor FTPFileSystem: RemoteFileSystem {
     public func download(_ remote: RemotePath, to localURL: URL, offset: Int64, progress: ProgressHandler) async throws {
         guard connected, let handle else { throw RemoteError.notConnected }
         try checkName(remote.string)
-        let fd = open(localURL.path, O_WRONLY | O_CREAT, 0o644)
-        guard fd >= 0 else { throw RemoteError.localIO(String(cString: strerror(errno))) }
+        let fd = try SafeFile.openForDownload(localURL.path)
         defer { close(fd) }
         guard ftruncate(fd, off_t(offset)) == 0, lseek(fd, off_t(offset), SEEK_SET) >= 0 else {
             throw RemoteError.localIO(String(cString: strerror(errno)))

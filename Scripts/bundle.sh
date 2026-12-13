@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds dist/Nimbo.app (arm64, ad-hoc signed). Usage: Scripts/bundle.sh [--zip]
+# Builds dist/Nimbo FTP.app (arm64, ad-hoc signed). Usage: Scripts/bundle.sh [--zip]
 #
 # The repo lives under ~/Documents (File Provider synced), which adds xattrs/detritus that make codesign fail.
 # So the bundle is assembled and signed in a staging dir under ~/Library/Caches/Nimbo-build/ and only then
@@ -13,7 +13,7 @@ MAKE_ZIP=0
 [[ "${1:-}" == "--zip" ]] && MAKE_ZIP=1
 
 STAGE_ROOT="$HOME/Library/Caches/Nimbo-build/bundle-stage"
-STAGE_APP="$STAGE_ROOT/Nimbo.app"
+STAGE_APP="$STAGE_ROOT/Nimbo FTP.app"
 DIST="$ROOT/dist"
 
 echo "==> swift build -c release (arm64)"
@@ -60,12 +60,12 @@ codesign --verify --deep --strict --verbose=2 "$STAGE_APP"
 
 echo "==> copying to dist/"
 mkdir -p "$DIST"
-rm -rf "$DIST/Nimbo.app"
-ditto --norsrc "$STAGE_APP" "$DIST/Nimbo.app"
-xattr -cr "$DIST/Nimbo.app" 2>/dev/null || true
+rm -rf "$DIST/Nimbo FTP.app"
+ditto --norsrc "$STAGE_APP" "$DIST/Nimbo FTP.app"
+xattr -cr "$DIST/Nimbo FTP.app" 2>/dev/null || true
 # File Provider may re-add com.apple.FinderInfo to the dist copy asynchronously, which makes a later
 # `codesign --verify` on it fail even though the signature is fine. The staged copy (and the zip) stay pristine.
-if codesign --verify --deep --strict "$DIST/Nimbo.app" 2>/dev/null; then
+if codesign --verify --deep --strict "$DIST/Nimbo FTP.app" 2>/dev/null; then
     echo "    dist copy verifies"
 else
     echo "    note: dist copy was decorated by File Provider; verify the staged copy or the zip instead:"
@@ -73,11 +73,11 @@ else
 fi
 
 if [[ $MAKE_ZIP -eq 1 ]]; then
-    ZIP="$DIST/Nimbo-$VERSION.zip"
+    ZIP="$DIST/Nimbo-FTP-$VERSION.zip"
     rm -f "$ZIP"
     ditto -c -k --keepParent --norsrc "$STAGE_APP" "$ZIP"
     echo "==> $ZIP"
 fi
 
-echo "==> done: $DIST/Nimbo.app  (signed copy: $STAGE_APP)"
-echo "    Ad-hoc signed: on another Mac use right-click > Open or 'xattr -dr com.apple.quarantine Nimbo.app'."
+echo "==> done: $DIST/Nimbo FTP.app  (signed copy: $STAGE_APP)"
+echo "    Ad-hoc signed: on another Mac use right-click > Open or 'xattr -dr com.apple.quarantine \"Nimbo FTP.app\"'."

@@ -76,6 +76,7 @@ final class ConnectionSession {
     private func registerExporter(_ cfg: ConnectionConfig) {
         let services = self.services
         DragExportCoordinator.register(siteID: site.id) { item, folder in
+            guard SafeName.isSafe(item.name) else { throw RemoteError.localIO(item.name) }
             let fs = await MainActor.run { services.makeFileSystem(cfg) }
             try await fs.connect()
             do {
@@ -132,7 +133,7 @@ final class ConnectionSession {
     func download(items: [RemoteDragItem], into folder: String? = nil) {
         guard let config, isConnected, !items.isEmpty else { return }
         let base = URL(fileURLWithPath: folder ?? local.path, isDirectory: true)
-        let requests = items.filter { $0.siteID == site.id }.map { item in
+        let requests = items.filter { $0.siteID == site.id && SafeName.isSafe($0.name) }.map { item in
             TransferRequest(siteID: site.id, siteName: displayName, config: config, direction: .download,
                             localURL: base.appendingPathComponent(item.name, isDirectory: item.isDirectory),
                             remotePath: RemotePath(item.path), isDirectory: item.isDirectory)

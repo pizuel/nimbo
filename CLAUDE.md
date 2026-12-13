@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Purpose
 
-**Nimbo** (bundle id `app.nimbo.client`) is a native FTP / FTPS / SFTP client for macOS arm64 (minimum macOS 27) written in SwiftUI. UI language: Spanish first, English second. `PLAN.md` is the authoritative design spec (contracts, behaviour of the transfer engine, workstream ownership); read it before changing anything shared.
+**Nimbo FTP** (executable, targets and data folder keep the short name `Nimbo`; bundle id `app.nimbo.client`) is a native FTP / FTPS / SFTP client for macOS arm64 (minimum macOS 27) written in SwiftUI. UI language: Spanish first, English second. `PLAN.md` is the authoritative design spec (contracts, behaviour of the transfer engine, workstream ownership); read it before changing anything shared.
 
 ## Commands
 
@@ -18,11 +18,11 @@ swift build -c release           # release build; binary dir: `swift build -c re
 Scripts/vendor-libs.sh           # refresh Vendor/lib/*.a + libssh2 headers from /opt/homebrew
 # Integration + packaging:
 Scripts/test-servers/start.sh && NIMBO_IT=1 swift test --filter Integration; Scripts/test-servers/stop.sh
-Scripts/bundle.sh                # => dist/Nimbo.app (staged + signed in ~/Library/Caches/Nimbo-build/bundle-stage)
+Scripts/bundle.sh                # => dist/Nimbo FTP.app (staged + signed in ~/Library/Caches/Nimbo-build/bundle-stage)
 swift Scripts/make-icon.swift    # regenerates Packaging/AppIcon.icns (navy plate + orange square)
 ```
 
-Installing after a change: `Scripts/bundle.sh`, then `ditto ~/Library/Caches/Nimbo-build/bundle-stage/Nimbo.app /Applications/Nimbo.app` (the signed copy is the staged one; `dist/Nimbo.app` re-acquires Finder attributes from File Provider and fails `codesign --verify`, while `dist/Nimbo-<ver>.zip` verifies). Quit the running app first (`pkill -x Nimbo`).
+Installing after a change: `Scripts/bundle.sh`, then `ditto "$HOME/Library/Caches/Nimbo-build/bundle-stage/Nimbo FTP.app" "/Applications/Nimbo FTP.app"` (the signed copy is the staged one; `dist/Nimbo FTP.app` re-acquires Finder attributes from File Provider and fails `codesign --verify`, while `dist/Nimbo-FTP-<ver>.zip` verifies). Quit the running app first (`pkill -x Nimbo`).
 
 Build products live in `.build/out/Products/{Debug,Release}` (Swift 6.4 build system layout). Resource bundles `Nimbo_NimboApp.bundle` and `Nimbo_NimboCore.bundle` sit next to the binary.
 
@@ -101,6 +101,7 @@ Transport decision: FTP/FTPS through the system libcurl 8.7.1 (no sftp support t
 - Sites live in `~/Library/Application Support/Nimbo/sites.json` (mode 0600, dir 0700). **Never use the Keychain** (user decision).
 - Passwords are obfuscated by default with the `obf1` scheme (AES-GCM, key in `master.key`). This is obfuscation, not real encryption at rest: whoever reads both files recovers the secrets. The UI and README must say so.
 - Host keys in `known_hosts.json`, trust on first use with a prompt; a changed key is a red warning.
+- Server-supplied names are untrusted: listings and anything that turns a name into a local path go through `SafeName.isSafe`, and download targets are opened with `SafeFile.openForDownload` (no symlinks, regular file, own user).
 - Remote deletion always asks for confirmation; local deletion goes to the Trash, never permanent.
 
 ## Localization

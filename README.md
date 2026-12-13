@@ -1,4 +1,4 @@
-# Nimbo
+# Nimbo FTP
 
 Cliente FTP, FTPS y SFTP nativo para macOS, escrito en SwiftUI. Interfaz en español e inglés.
 
@@ -17,7 +17,7 @@ Cliente FTP, FTPS y SFTP nativo para macOS, escrito en SwiftUI. Interfaz en espa
 ```bash
 swift build
 swift test
-Scripts/bundle.sh   # genera dist/Nimbo.app
+Scripts/bundle.sh   # genera "dist/Nimbo FTP.app"
 ```
 
 La app se firma ad-hoc (sin Developer ID ni notarización): la primera vez hay que abrirla con clic derecho → Abrir.

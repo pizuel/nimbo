@@ -63,7 +63,7 @@ final class WindowModel {
 
     var windowTitle: String {
         if showsSession, let session { return session.site.name.isEmpty ? session.site.host : session.site.name }
-        return selectedSite?.name ?? "Nimbo"
+        return selectedSite?.name ?? "Nimbo FTP"
     }
 
     var windowSubtitle: String {

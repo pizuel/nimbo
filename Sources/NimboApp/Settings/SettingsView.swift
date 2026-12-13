@@ -148,7 +148,7 @@ struct SecuritySettingsView: View {
                     }
                 Label {
                     Text(verbatim: setL("security.tradeoff",
-                        "Nimbo no usa el Llavero de macOS: las contraseñas se guardan en archivos de tu carpeta de usuario, con permisos solo para ti. La ofuscación evita que se lean a simple vista o se compartan por error al copiar el archivo, pero no es cifrado real: quien pueda leer sites.json y master.key puede recuperarlas. Si no quieres guardar una contraseña, déjala vacía y se pedirá al conectar."))
+                        "Nimbo FTP no usa el Llavero de macOS: las contraseñas se guardan en archivos de tu carpeta de usuario, con permisos solo para ti. La ofuscación evita que se lean a simple vista o se compartan por error al copiar el archivo, pero no es cifrado real: quien pueda leer sites.json y master.key puede recuperarlas. Si no quieres guardar una contraseña, déjala vacía y se pedirá al conectar."))
                         .fixedSize(horizontal: false, vertical: true)
                 } icon: {
                     Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange)
@@ -162,7 +162,7 @@ struct SecuritySettingsView: View {
                 }
             }
             Section(setL("security.hostkeys", "Claves de servidor")) {
-                Text(verbatim: setL("security.hostkeys.note", "Nimbo recuerda la huella de cada servidor SFTP en el primer acceso y avisa si cambia. Olvida una huella si el servidor se ha reinstalado."))
+                Text(verbatim: setL("security.hostkeys.note", "Nimbo FTP recuerda la huella de cada servidor SFTP en el primer acceso y avisa si cambia. Olvida una huella si el servidor se ha reinstalado."))
                     .font(.callout).foregroundStyle(.secondary)
                 if knownHosts.isEmpty {
                     Text(verbatim: setL("security.hosts.empty", "Aún no hay servidores recordados."))

@@ -69,7 +69,7 @@ nonisolated enum DragExportCoordinator {
             return
         }
         try FileManager.default.createDirectory(at: destination, withIntermediateDirectories: true)
-        for child in try await fs.list(remote) {
+        for child in try await fs.list(remote) where SafeName.isSafe(child.name) {
             try Task.checkCancellation()
             try await download(fs, remote: remote.appending(child.name), isDirectory: child.kind == .directory,
                                to: destination.appendingPathComponent(child.name, isDirectory: child.kind == .directory))

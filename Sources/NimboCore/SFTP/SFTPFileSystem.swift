@@ -193,7 +193,7 @@ public actor SFTPFileSystem: RemoteFileSystem {
             if n == 0 { break }
             guard n > 0 else { throw failure(ssh, path: path.string) }
             let name = nameBuf.withUnsafeBytes { String(decoding: $0.prefix(Int(n)), as: UTF8.self) }
-            if name == "." || name == ".." { continue }
+            guard SafeName.isSafe(name) else { continue }
             let long = SFTPAttributeDecoder.string(fromCBuffer: longBuf)
             let full = path.appending(name)
             var entry = makeEntry(path: full.string, name: name, attrs: attrs, longEntry: long)
@@ -299,8 +299,7 @@ public actor SFTPFileSystem: RemoteFileSystem {
     private func performDownload(_ ssh: SSHSession, _ sftp: OpaquePointer, _ remote: RemotePath, _ localURL: URL,
                                  _ offset: Int64, _ flag: CancellationFlag, _ progress: ProgressHandler) throws {
         log(.command, "RETR \(remote.string) from \(offset)")
-        let lfd = Darwin.open(localURL.path, O_WRONLY | O_CREAT, 0o644)
-        guard lfd >= 0 else { throw RemoteError.localIO(Self.errnoText()) }
+        let lfd = try SafeFile.openForDownload(localURL.path)
         defer { Darwin.close(lfd) }
         var st = Darwin.stat()
         if fstat(lfd, &st) == 0, Int64(st.st_size) < offset {
