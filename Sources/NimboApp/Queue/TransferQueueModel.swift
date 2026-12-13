@@ -234,8 +234,8 @@ final class TransferQueueModel {
                 default: waiting += 1
                 }
                 if let t = s.totalBytes {
-                    total += t
-                    done += min(t, s.transferredBytes)
+                    total = total.addingClamped(t)
+                    done = done.addingClamped(min(t, s.transferredBytes))
                 }
                 speed += r.bytesPerSecond
             case .completed: c.append(row(s, bucket: .completed))

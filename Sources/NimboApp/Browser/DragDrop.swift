@@ -66,9 +66,11 @@ nonisolated enum DragExportCoordinator {
     static func download(_ fs: any RemoteFileSystem, remote: RemotePath, isDirectory: Bool, to destination: URL) async throws {
         if !isDirectory {
             try await fs.download(remote, to: destination, offset: 0, progress: { _ in })
+            Quarantine.mark(destination)
             return
         }
         try FileManager.default.createDirectory(at: destination, withIntermediateDirectories: true)
+        Quarantine.mark(destination)
         for child in try await fs.list(remote) where SafeName.isSafe(child.name) {
             try Task.checkCancellation()
             try await download(fs, remote: remote.appending(child.name), isDirectory: child.kind == .directory,

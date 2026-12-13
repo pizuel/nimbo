@@ -150,7 +150,7 @@ class BrowserModel {
     }
 
     private func selectionDidChange() {
-        selectionBytes = selectedEntries.reduce(0) { $0 + ($1.isDirectory ? 0 : ($1.size ?? 0)) }
+        selectionBytes = selectedEntries.reduce(0) { $0.addingClamped($1.isDirectory ? 0 : ($1.size ?? 0)) }
     }
 
     var selectedEntries: [FileEntry] {

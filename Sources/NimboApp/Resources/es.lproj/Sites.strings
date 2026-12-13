@@ -34,6 +34,7 @@
 "editor.local.clear" = "Quitar carpeta local";
 "editor.timeout" = "Tiempo de espera";
 "editor.timeout.value" = "%d s";
+"editor.ftp.warning" = "FTP no cifra: el usuario, la contraseña y los archivos viajan en claro. Usa SFTP o FTPS si el servidor lo admite.";
 "editor.invalidCerts" = "Aceptar certificados no válidos";
 "editor.invalidCerts.warning" = "La conexión seguirá cifrada, pero no se comprobará la identidad del servidor: es vulnerable a ataques de intermediario. Úsalo solo con servidores de confianza.";
 "editor.organization" = "Organización";

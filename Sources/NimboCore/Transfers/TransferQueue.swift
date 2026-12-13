@@ -302,8 +302,10 @@ public actor TransferQueue {
     }
 
     private static func ensureLocalDirectory(_ url: URL) throws {
+        let existed = FileManager.default.fileExists(atPath: url.path)
         do { try FileManager.default.createDirectory(at: url, withIntermediateDirectories: true) }
         catch { throw RemoteError.localIO(error.localizedDescription) }
+        if !existed { Quarantine.mark(url) }
     }
 
     private func addChildren(_ gid: UUID, _ specs: [ChildSpec]) {
@@ -507,7 +509,7 @@ public actor TransferQueue {
         switch j.snap.state {
         case .queued, .paused:
             cleanupLocal(j)
-            if j.snap.direction == .upload, j.ownsRemotePartial {
+            if j.snap.direction == .upload, j.createdRemoteFile {
                 let config = j.config, path = j.snap.remotePath
                 Task { await self.removeRemote(config, path) }
             }
@@ -516,6 +518,7 @@ public actor TransferQueue {
                 $0.snap.bytesPerSecond = 0
                 $0.snap.finishedAt = Date()
                 $0.ownsRemotePartial = false
+                $0.createdRemoteFile = false
             }
         case .preparing, .running:
             jobs[id]?.intent = .cancel
@@ -552,6 +555,7 @@ public actor TransferQueue {
                     $0.snap.transferredBytes = 0
                     $0.conflictHandled = false
                     $0.ownsRemotePartial = false
+                    $0.createdRemoteFile = false
                     $0.adoptedLength = nil
                 }
             }
@@ -615,6 +619,7 @@ public actor TransferQueue {
             mutate(id) {
                 $0.snap.state = .cancelled
                 $0.ownsRemotePartial = false
+                $0.createdRemoteFile = false
                 $0.adoptedLength = nil
                 Self.settle(&$0)
             }
@@ -674,7 +679,7 @@ public actor TransferQueue {
 
     private func cleanupAfterCancel(_ j: Job) async {
         cleanupLocal(j)
-        if j.snap.direction == .upload, j.ownsRemotePartial {
+        if j.snap.direction == .upload, j.createdRemoteFile {
             let config = j.config, path = j.snap.remotePath
             // Unstructured task: the calling task is already cancelled and would abort the removal.
             await Task { await self.removeRemote(config, path) }.value
@@ -759,7 +764,9 @@ public actor TransferQueue {
                 offset = s
             }
         } else if !job.conflictHandled {
+            var createsFile = true
             if let existing = try await fs.stat(remote) {
+                createsFile = false
                 let policy = await resolvePolicy(id, existing: existing, incomingSize: info.size, incomingModified: info.modified)
                 if Task.isCancelled { throw RemoteError.cancelled }
                 if existing.kind == .directory, policy != .rename, policy != .skip {
@@ -777,12 +784,14 @@ public actor TransferQueue {
                     }
                 case .rename:
                     remote = try await uniqueRemote(fs, remote)
+                    createsFile = true
                     mutate(id) { $0.snap.remotePath = remote; $0.snap.displayName = remote.name }
                 case .overwriteIfNewer:
                     if let m = info.modified, let em = existing.modified, m <= em { return .skipped }
                 }
             }
             jobs[id]?.conflictHandled = true
+            jobs[id]?.createdRemoteFile = createsFile
         }
         if Task.isCancelled { throw RemoteError.cancelled }
 
@@ -889,6 +898,7 @@ public actor TransferQueue {
             throw RemoteError.localIO(error.localizedDescription)
         }
         jobs[id]?.adoptedLength = nil
+        Quarantine.mark(final)
         if settings.preserveModificationDates, let m = st.modified {
             try? fm.setAttributes([.modificationDate: m], ofItemAtPath: final.path)
         }

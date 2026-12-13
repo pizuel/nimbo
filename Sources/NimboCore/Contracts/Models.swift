@@ -11,6 +11,19 @@ public enum TransferProtocol: String, Codable, Sendable, CaseIterable {
     }
 }
 
+extension TransferProtocol {
+    /// Plain FTP sends user, password and files unencrypted.
+    public var sendsCredentialsInClear: Bool { self == .ftp }
+}
+
+extension Int64 {
+    /// Addition that stops at the limits instead of trapping.
+    public func addingClamped(_ other: Int64) -> Int64 {
+        let (sum, overflow) = addingReportingOverflow(other)
+        return overflow ? (other > 0 ? .max : .min) : sum
+    }
+}
+
 public enum FTPSMode: String, Codable, Sendable { case explicit, implicit }        // implicito: puerto 990
 public enum SSHAuthMethod: String, Codable, Sendable { case password, privateKey }
 public enum SiteColor: String, Codable, Sendable, CaseIterable { case gray, blue, green, orange, red, purple, pink, teal }
@@ -172,13 +185,17 @@ public struct FileEntry: Identifiable, Hashable, Sendable {
     public var path: String
     public var name: String
     public var kind: FileKind
-    public var size: Int64?
+    /// Always within `0...maxSize`: it comes from the server and gets added up.
+    public var size: Int64? { didSet { size = Self.sane(size) } }
     public var modified: Date?
     public var permissions: UInt16?
     public var owner: String?
     public var group: String?
     public var symlinkTarget: String?
     public var isHidden: Bool { name.hasPrefix(".") }
+    /// 1 PiB.
+    public static let maxSize: Int64 = 1 << 50
+    private static func sane(_ size: Int64?) -> Int64? { size.map { min(max($0, 0), maxSize) } }
 
     public init(path: String, name: String, kind: FileKind, size: Int64? = nil, modified: Date? = nil,
                 permissions: UInt16? = nil, owner: String? = nil, group: String? = nil,
@@ -186,7 +203,7 @@ public struct FileEntry: Identifiable, Hashable, Sendable {
         self.path = path
         self.name = name
         self.kind = kind
-        self.size = size
+        self.size = Self.sane(size)
         self.modified = modified
         self.permissions = permissions
         self.owner = owner

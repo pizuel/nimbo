@@ -103,6 +103,9 @@ Transport decision: FTP/FTPS through the system libcurl 8.7.1 (no sftp support t
 - Host keys in `known_hosts.json`, trust on first use with a prompt; a changed key is a red warning.
 - Server-supplied names are untrusted: listings and anything that turns a name into a local path go through `SafeName.isSafe`, and download targets are opened with `SafeFile.openForDownload` (no symlinks, regular file, own user).
 - Remote deletion always asks for confirmation; local deletion goes to the Trash, never permanent.
+- Downloads (queue and drag to Finder) are marked with `Quarantine.mark`; any new download path must call it.
+- Cancelling an upload deletes the remote file only if this job created it (`Job.createdRemoteFile`).
+- `sites.json.bak` must not keep removed or re-protected secrets (`SiteStore.save`). Server-supplied sizes are clamped in `FileEntry` and summed with `addingClamped`.
 
 ## Localization
 

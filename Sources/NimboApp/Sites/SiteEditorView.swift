@@ -78,6 +78,7 @@ struct SiteEditorView: View {
                 ForEach(TransferProtocol.allCases, id: \.self) { Text(verbatim: $0.displayName).tag($0) }
             }
             .pickerStyle(.segmented)
+            if draft.kind.sendsCredentialsInClear { PlainFTPWarning() }
             TextField(siteL("editor.host", "Servidor"), text: $draft.host, prompt: Text(verbatim: "ejemplo.com"))
                 .autocorrectionDisabled()
             TextField(siteL("editor.port", "Puerto"), value: $draft.port, format: .number.grouping(.never))
@@ -314,5 +315,16 @@ struct SiteEditorView: View {
         } catch {
             saveError = error.localizedDescription
         }
+    }
+}
+
+/// Shown wherever plain FTP can be chosen.
+struct PlainFTPWarning: View {
+    var body: some View {
+        Label {
+            Text(verbatim: siteL("editor.ftp.warning", "FTP no cifra: el usuario, la contraseña y los archivos viajan en claro. Usa SFTP o FTPS si el servidor lo admite."))
+                .fixedSize(horizontal: false, vertical: true)
+        } icon: { Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange) }
+        .font(.caption)
     }
 }

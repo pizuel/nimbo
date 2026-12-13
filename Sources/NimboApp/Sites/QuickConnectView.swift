@@ -23,6 +23,7 @@ struct QuickConnectView: View {
                 ForEach(TransferProtocol.allCases, id: \.self) { Text(verbatim: $0.displayName).tag($0.rawValue) }
             }
             .pickerStyle(.segmented).labelsHidden()
+            if kind.sendsCredentialsInClear { PlainFTPWarning() }
             HStack {
                 TextField(siteL("editor.host", "Servidor"), text: $host, prompt: Text(verbatim: "ejemplo.com"))
                     .focused($focus, equals: .host)

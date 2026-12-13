@@ -32,16 +32,16 @@ struct GroupAggregate {
 
     mutating func add(_ s: TransferSnapshot) {
         bump(s.state, by: 1)
-        transferred += s.transferredBytes
-        total += s.totalBytes ?? 0
+        transferred = transferred.addingClamped(s.transferredBytes)
+        total = total.addingClamped(s.totalBytes ?? 0)
         speed += s.bytesPerSecond
     }
 
     mutating func apply(old: TransferSnapshot, new: TransferSnapshot) {
         bump(old.state, by: -1)
         bump(new.state, by: 1)
-        transferred += new.transferredBytes - old.transferredBytes
-        total += (new.totalBytes ?? 0) - (old.totalBytes ?? 0)
+        transferred = transferred.addingClamped(new.transferredBytes - old.transferredBytes)
+        total = total.addingClamped((new.totalBytes ?? 0) - (old.totalBytes ?? 0))
         speed += new.bytesPerSecond - old.bytesPerSecond
     }
 }
@@ -60,6 +60,8 @@ struct Job {
     var requeueAfterStop = false
     var conflictHandled = false
     var ownsRemotePartial = false
+    /// The destination did not exist before this job: only then may cancelling delete it.
+    var createdRemoteFile = false
     /// Download resumed from an existing final file that was renamed to `.nimbopart`; its original length.
     var adoptedLength: Int64?
     var notBefore: ContinuousClock.Instant?

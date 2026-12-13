@@ -41,7 +41,7 @@ public enum FileZillaImporter {
         var parts: [String] = []
         while let lenToken = token(), let len = Int(lenToken) {
             i += 1                                                  // the space after the length
-            guard len >= 0, i + len <= chars.count else { return nil }
+            guard len >= 0, len <= chars.count - i else { return nil }
             parts.append(String(chars[i..<(i + len)]))
             i += len
         }

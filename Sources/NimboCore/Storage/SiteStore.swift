@@ -46,7 +46,19 @@ public actor SiteStore {
 
     public func save(_ sites: [Site]) throws {
         let data = try Self.encoder().encode(SitesDocument(sites: sites))
-        try SecureFile.write(data, to: sitesURL, backup: backupURL)
+        // The backup is the previous file, unless it holds a secret that is now gone (deleted site, removed or
+        // re-protected password): then the backup gets the new content.
+        let previous = (try? readDocument(sitesURL))?.sites ?? []
+        if Self.secrets(previous).isSubset(of: Self.secrets(sites)) {
+            try SecureFile.write(data, to: sitesURL, backup: backupURL)
+        } else {
+            try SecureFile.write(data, to: sitesURL)
+            try SecureFile.write(data, to: backupURL)
+        }
+    }
+
+    private static func secrets(_ sites: [Site]) -> Set<StoredSecret> {
+        Set(sites.flatMap { [$0.password, $0.privateKeyPassphrase].compactMap { $0 } })
     }
 
     public func seal(_ plaintext: String, obfuscate: Bool) throws -> StoredSecret {

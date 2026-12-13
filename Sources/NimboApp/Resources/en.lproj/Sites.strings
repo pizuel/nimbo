@@ -34,6 +34,7 @@
 "editor.local.clear" = "Clear local folder";
 "editor.timeout" = "Timeout";
 "editor.timeout.value" = "%d s";
+"editor.ftp.warning" = "FTP is not encrypted: user name, password and files travel in clear text. Use SFTP or FTPS if the server supports it.";
 "editor.invalidCerts" = "Accept invalid certificates";
 "editor.invalidCerts.warning" = "The connection stays encrypted, but the server's identity will not be verified: it is vulnerable to man-in-the-middle attacks. Use only with trusted servers.";
 "editor.organization" = "Organization";
