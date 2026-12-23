@@ -59,23 +59,15 @@ Transport decision: FTP/FTPS through the system libcurl 8.7.1 (no sftp support t
 
 ### How the app layers fit together
 
-- `AppServices` (W5) owns `SiteStore`, `KnownHostsStore`, `TransferQueue`, `ProtocolLogStore`; `makeFileSystem` builds transports via `RemoteFileSystemFactory`. The browsing connection (`ConnectionSession`, W6) is separate from the pool the `TransferQueue` uses for transfers.
+- `AppServices` owns `SiteStore`, `KnownHostsStore`, `TransferQueue`, `ProtocolLogStore`; `makeFileSystem` builds transports via `RemoteFileSystemFactory`. The browsing connection (`ConnectionSession`, W6) is separate from the pool the `TransferQueue` uses for transfers.
 - Toolbar/menu → panes goes through `WorkspaceActions` (an `@Observable` of optional closures `refresh/newFolder/upload/download`, injected per window; `ConnectedWorkspaceView` sets them on appear and clears on disappear). Panes must not bind ⌘R / ⇧⌘N themselves. Shared prefs live in `SettingsKeys` (`workspace.showQueue`, `general.showHiddenFiles`, default local path).
 - `TransferQueueModel.shared(for:)` installs `ConflictCoordinator` as `services.conflictResolver`; the workspace attaches `.conflictSheet()`.
 - `TransferRequest` for folders: `localURL`/`remotePath` are the source folder and the destination folder itself, not parents; for files they are the full destination paths. Downloads write `name.nimbopart` then rename.
 - SFTP host keys: the verifier is asked only for unknown keys (`known == nil`); a stored fingerprint that differs fails with `hostKeyMismatch` without prompting, so recovery is forgetting that host from the list in Settings → Seguridad (`KnownHostsStore.all()` feeds it). `HostKeyPromptCoordinator` queues requests one at a time.
 
-### Workstream ownership (do not edit files owned by another workstream; ask the lead if a contract must change)
+### Contracts
 
-| WS | Owns |
-|---|---|
-| W0 | Package.swift, CLAUDE.md, .gitignore, VERSION, `NimboCore/Contracts/**`, `Mock/**`, `RemoteFileSystemFactory.swift`, `NimboApp/Contracts/**`, `Scripts/vendor-libs.sh`, bundle accessors |
-| W1 | `CCurlShim/**`, `NimboCore/FTP/**`, `Tests/.../FTP/**`, `Scripts/test-servers/ftp_server.py`, `ftp.*` keys in CoreErrors.strings |
-| W2 | `CLibSSH2/**`, `Vendor/**`, `NimboCore/SFTP/**`, `Tests/.../SFTP/**`, `Scripts/test-servers/sftp_server.py` |
-| W3 | `NimboCore/Transfers/**`, `Tests/.../Transfers/**` |
-| W4 | `NimboCore/Storage/**`, `NimboCore/Local/**` (+tests), `Packaging/**`, `Scripts/bundle.sh`, `make-icon.swift`, `test-servers/start.sh|stop.sh` |
-| W5 | `NimboApp/{App,Window,Sidebar,Sites,Settings,Security,DesignSystem}/**`, `{App,Sites,Settings}.strings` |
-| W6 | `NimboApp/{Browser,Queue}/**`, `{Browser,Queue}.strings` |
+When a contract changes (`NimboCore/Contracts/**`, `NimboApp/Contracts/**`), update everything that uses it in the same change.
 
 ## SwiftUI pitfalls found in practice
 
@@ -133,7 +125,7 @@ App icon = navy `#102A48` plate with a centred orange `#EF6C4A` square (31.25 % 
 
 (Per-site timeout exists: `Site.timeoutSeconds` is optional on purpose, nil = 20 s and old `sites.json` files still decode; `SiteStore.resolve` maps it to `ConnectionConfig.connectTimeout`.)
 
-Queue persistence across launches (`queue.json`) is not implemented; `LocalFileSystem` (W4) is not used by the browser, which has its own local disk helper; two windows share one conflict sheet; ⌘T tabs, Dock badge and completion notification are untested.
+Queue persistence across launches (`queue.json`) is not implemented; `LocalFileSystem` is not used by the browser, which has its own local disk helper; two windows share one conflict sheet; ⌘T tabs, Dock badge and completion notification are untested.
 
 ## Definition of done
 
